@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leads Management — AI LeadFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'main-bg': '#F8F9FB',
+        'sidebar-bg': '#FFFFFF',
+        'primary-text': '#17191F',
+        'secondary-text': '#777E8B',
+        'muted': '#585F6B',
+        'border-subtle': '#E8EAF0',
+        'outline': '#E8EAF0',
+        'outline-variant': '#D0D5E0',
+        'surface': '#FFFFFF',
+        'on-surface': '#17191F',
+        'surface-container-low': '#F8F9FB',
+        'surface-container': '#F1F3F7',
+        'primary': '#4263EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0EFFF',
+        'on-primary-container': '#002388',
+        'success': '#16A36A',
+        'on-success': '#282828',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#E5A000',
+        'on-warning': '#17191F',
+        'warning-container': '#FEF9C3',
+        'on-warning-container': '#854D0E',
+        'danger': '#DC5252',
+        'on-danger': '#181818',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#93000A',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-main-bg text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Sidebar (240px) -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:w-60 lg:shrink-0 min-h-[1024px] bg-sidebar-bg border-r border-outline flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="p-gutter-lg border-b border-outline flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-6 h-6 rounded-xs bg-primary flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">AI LeadFlow</span>
+          </div>
+          <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border border-outline bg-surface-container-low hover:bg-surface-container text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="w-5 h-5 rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">N</span>
+              <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Northstar Digital</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-secondary-text shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Workspace</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Overview</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Leads</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-lg">Pipeline</span>
+            </a>
+            <a href="#" class="flex items-center justify-between px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">fact_check</span>
+                <span data-design-text-token="label-lg">Approvals</span>
+              </span>
+              <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-lg">Automations</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Management</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">contacts</span>
+              <span data-design-text-token="label-lg">Contacts</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg">Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-lg">Team Members</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Configuration</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">extension</span>
+              <span data-design-text-token="label-lg">Integrations</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline flex flex-col gap-gutter-sm">
+        <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">help_outline</span>
+          <span data-design-text-token="label-lg">Help &amp; Support</span>
+        </a>
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded-sm hover:bg-surface-container-low">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">AM</div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Alex Morgan</span>
+              <span class="font-label text-label-sm text-muted truncate" data-design-text-token="label-sm">RevOps Lead</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Account menu" class="text-secondary-text hover:text-on-surface p-1 rounded-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 bg-surface border-b border-outline px-gutter-xl flex items-center justify-between gap-gutter-lg sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Toggle navigation" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline text-muted">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-label text-label-md">
+            <span class="text-muted" data-design-text-token="label-md">Workspace</span>
+            <span class="text-secondary-text">/</span>
+            <span class="text-on-surface" data-design-text-token="label-md">Leads</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative hidden sm:flex items-center w-72">
+            <span class="material-symbols-outlined text-[16px] text-secondary-text absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search leads, companies..." class="w-full rounded-sm border border-outline bg-surface-container-low pl-8 pr-11 py-1 text-body-sm text-on-surface placeholder:text-secondary-text focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <kbd class="absolute right-gutter-sm px-1.5 py-0.5 rounded-xs border border-outline bg-surface font-mono text-mono-sm text-muted">⌘K</kbd>
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline bg-surface text-muted hover:text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+          </button>
+          <button type="button" aria-label="User profile menu" class="inline-flex items-center gap-gutter-xs px-1.5 py-1 rounded-sm hover:bg-surface-container-low">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center" data-design-text-token="label-sm">AM</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary-text" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg max-w-[1440px] w-full mx-auto">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Leads</h1>
+            <p class="font-body text-body-sm text-muted mt-0.5" data-design-text-token="body-sm">Manage and track your potential customers.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px] text-secondary-text" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-lg">Import</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px] text-secondary-text" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg">Export</span>
+            </button>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add Lead</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <section aria-label="Lead Filters" class="bg-surface border border-outline rounded p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-[260px]">
+            <div class="relative flex items-center w-full sm:w-64">
+              <span class="material-symbols-outlined text-[16px] text-secondary-text absolute left-gutter-sm pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search leads..." class="w-full rounded-sm border border-outline bg-surface-container-low pl-8 pr-gutter-sm py-1.5 text-body-sm text-on-surface placeholder:text-secondary-text focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <select aria-label="Filter by status" class="rounded-sm border border-outline bg-surface px-gutter-md py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>Status: All</option>
+              <option>Qualified</option>
+              <option>Awaiting Approval</option>
+              <option>In Review</option>
+              <option>Nurture</option>
+            </select>
+            <select aria-label="Filter by source" class="rounded-sm border border-outline bg-surface px-gutter-md py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>Source: All</option>
+              <option>Website Form</option>
+              <option>LinkedIn</option>
+              <option>Partner Referral</option>
+            </select>
+            <select aria-label="Filter by assigned member" class="rounded-sm border border-outline bg-surface px-gutter-md py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>Owner: All</option>
+              <option>Alex Morgan</option>
+              <option>Hannah Lee</option>
+              <option>Marcus Chen</option>
+            </select>
+            <select aria-label="Filter by date" class="rounded-sm border border-outline bg-surface px-gutter-md py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>Created: Last 30d</option>
+              <option>Last 7d</option>
+              <option>Today</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-muted tabular-nums" data-design-text-token="label-md">2 selected</span>
+            <button type="button" class="px-gutter-sm py-1 rounded-sm bg-surface border border-outline font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">Re-qualify</button>
+            <button type="button" class="px-gutter-sm py-1 rounded-sm bg-surface border border-outline font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">Assign</button>
+          </div>
+        </section>
+
+        <!-- CRM Leads Table -->
+        <section class="bg-surface border border-outline rounded overflow-hidden">
+          <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-low">
+                  <th scope="col" class="w-10 px-gutter-lg py-gutter-md"><input type="checkbox" aria-label="Select all leads" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Name</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Company</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Email</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Source</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface"><span data-design-text-token="label-md">AI Score</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Status</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Assigned To</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-muted"><span data-design-text-token="label-md">Created</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-muted text-right"><span data-design-text-token="label-md">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
+                <tr aria-selected="true" class="bg-primary-container/30 hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" checked aria-label="Select Sarah Johnson" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">Sarah Johnson</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">Bright Dental Clinic</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">sarah@brightdentalclinic.com</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Website Form</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">92 · Hot</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-surface-container text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Qualified</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Alex Morgan</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 18, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for Sarah Johnson" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+                <tr aria-selected="true" class="bg-primary-container/30 hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" checked aria-label="Select Michael Anderson" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">Michael Anderson</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">NovaTech Solutions</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">m.anderson@novatech.io</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">LinkedIn</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">86 · Hot</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Awaiting Approval</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Alex Morgan</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 18, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for Michael Anderson" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" aria-label="Select Emily Carter" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">Emily Carter</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">GreenLeaf Properties</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">ecarter@greenleafprop.com</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Partner Referral</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">68 · Warm</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-surface-container text-on-surface font-label text-label-sm" data-design-text-token="label-sm">In Review</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Hannah Lee</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 17, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for Emily Carter" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" aria-label="Select David Wilson" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">David Wilson</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">Apex Marketing</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">dwilson@apexmarketing.co</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Inbound Email</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">41 · Cold</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-surface-container text-muted font-label text-label-sm" data-design-text-token="label-sm">Nurture</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Marcus Chen</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 16, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for David Wilson" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" aria-label="Select Rachel Kim" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">Rachel Kim</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">Harbor Logistics</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">rkim@harborlogistics.com</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Website Form</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">83 · Hot</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-surface-container text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Qualified</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Hannah Lee</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 16, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for Rachel Kim" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><input type="checkbox" aria-label="Select Thomas Wright" class="rounded-xs border-outline-variant text-primary focus:ring-primary"></td>
+                  <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface"><span data-design-text-token="title-sm">Thomas Wright</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface"><span data-design-text-token="body-sm">Summit Health Group</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">twright@summithealth.org</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">LinkedIn</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">62 · Warm</span></td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-surface-container text-on-surface font-label text-label-sm" data-design-text-token="label-sm">In Review</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted"><span data-design-text-token="body-sm">Marcus Chen</span></td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-sm text-muted tabular-nums"><span data-design-text-token="body-sm">Dec 15, 2026</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><button type="button" aria-label="Actions for Thomas Wright" class="text-secondary-text hover:text-on-surface p-1"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination Footer -->
+          <div class="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm bg-surface-container-low">
+            <span class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Showing 1–6 of 1,284 leads</span>
+            <nav aria-label="Pagination" class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-gutter-sm py-1 rounded-sm border border-outline bg-surface font-label text-label-md text-muted hover:text-on-surface" data-design-text-token="label-md">Previous</button>
+              <button type="button" aria-current="page" class="px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-md tabular-nums" data-design-text-token="label-md">1</button>
+              <button type="button" class="px-2.5 py-1 rounded-sm border border-outline bg-surface font-label text-label-md text-on-surface tabular-nums hover:bg-surface-container-low" data-design-text-token="label-md">2</button>
+              <button type="button" class="px-2.5 py-1 rounded-sm border border-outline bg-surface font-label text-label-md text-on-surface tabular-nums hover:bg-surface-container-low" data-design-text-token="label-md">3</button>
+              <button type="button" class="px-gutter-sm py-1 rounded-sm border border-outline bg-surface font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">Next</button>
+            </nav>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

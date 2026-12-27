@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Center — AI LeadFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'main-bg': '#F8F9FB',
+        'sidebar-bg': '#FFFFFF',
+        'primary-text': '#17191F',
+        'secondary-text': '#777E8B',
+        'muted': '#585F6B',
+        'border-subtle': '#E8EAF0',
+        'outline': '#E8EAF0',
+        'outline-variant': '#D0D5E0',
+        'surface': '#FFFFFF',
+        'on-surface': '#17191F',
+        'surface-container-low': '#F8F9FB',
+        'surface-container': '#F1F3F7',
+        'primary': '#4263EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F0EFFF',
+        'on-primary-container': '#002388',
+        'success': '#16A36A',
+        'on-success': '#282828',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#E5A000',
+        'on-warning': '#17191F',
+        'warning-container': '#FEF9C3',
+        'on-warning-container': '#854D0E',
+        'danger': '#DC5252',
+        'on-danger': '#181818',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#93000A',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-main-bg text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Sidebar (240px) -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:w-60 lg:shrink-0 min-h-[1024px] bg-sidebar-bg border-r border-outline flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="p-gutter-lg border-b border-outline flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-6 h-6 rounded-xs bg-primary flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">AI LeadFlow</span>
+          </div>
+          <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border border-outline bg-surface-container-low hover:bg-surface-container text-left">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="w-5 h-5 rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">N</span>
+              <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Northstar Digital</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-secondary-text shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Workspace</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Overview</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Leads</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-lg">Pipeline</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center justify-between px-gutter-sm py-1.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">fact_check</span>
+                <span data-design-text-token="label-lg">Approvals</span>
+              </span>
+              <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-surface text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-lg">Automations</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Management</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">contacts</span>
+              <span data-design-text-token="label-lg">Contacts</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg">Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-lg">Team Members</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Configuration</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">extension</span>
+              <span data-design-text-token="label-lg">Integrations</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg">Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline flex flex-col gap-gutter-sm">
+        <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-muted hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">help_outline</span>
+          <span data-design-text-token="label-lg">Help &amp; Support</span>
+        </a>
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded-sm hover:bg-surface-container-low">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">AM</div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Alex Morgan</span>
+              <span class="font-label text-label-sm text-muted truncate" data-design-text-token="label-sm">RevOps Lead</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Account menu" class="text-secondary-text hover:text-on-surface p-1 rounded-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 bg-surface border-b border-outline px-gutter-xl flex items-center justify-between gap-gutter-lg sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Toggle navigation" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline text-muted">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-label text-label-md">
+            <span class="text-muted" data-design-text-token="label-md">Workspace</span>
+            <span class="text-secondary-text">/</span>
+            <span class="text-on-surface" data-design-text-token="label-md">Approval Center</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative hidden sm:flex items-center w-72">
+            <span class="material-symbols-outlined text-[16px] text-secondary-text absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search leads, companies..." class="w-full rounded-sm border border-outline bg-surface-container-low pl-8 pr-11 py-1 text-body-sm text-on-surface placeholder:text-secondary-text focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <kbd class="absolute right-gutter-sm px-1.5 py-0.5 rounded-xs border border-outline bg-surface font-mono text-mono-sm text-muted">⌘K</kbd>
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline bg-surface text-muted hover:text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+          </button>
+          <button type="button" aria-label="User profile menu" class="inline-flex items-center gap-gutter-xs px-1.5 py-1 rounded-sm hover:bg-surface-container-low">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center" data-design-text-token="label-sm">AM</span>
+            <span class="material-symbols-outlined text-[16px] text-secondary-text" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg max-w-[1440px] w-full mx-auto">
+        <!-- Page Header & State Filter Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Approval Center</h1>
+            <p class="font-body text-body-sm text-muted mt-0.5" data-design-text-token="body-sm">Review, edit, and approve AI-generated follow-up messages before delivery.</p>
+          </div>
+          <div class="inline-flex items-center rounded-sm border border-outline bg-surface p-0.5 gap-0.5" role="tablist" aria-label="Approval status filter">
+            <button type="button" role="tab" aria-selected="true" class="px-gutter-md py-1 rounded-xs bg-primary-container text-on-primary-container font-label text-label-md tabular-nums" data-design-text-token="label-md">Pending (4)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-1 rounded-xs text-muted hover:text-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">Approved (18)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-1 rounded-xs text-muted hover:text-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">Rejected (2)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-md py-1 rounded-xs text-muted hover:text-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">Executed (42)</button>
+          </div>
+        </div>
+
+        <!-- Split-Panel Layout -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Left Queue List (5 cols) -->
+          <div class="lg:col-span-5 bg-surface border border-outline rounded overflow-hidden flex flex-col divide-y divide-outline">
+            <div role="button" tabindex="0" class="p-gutter-lg bg-primary-container/50 border-l-2 border-l-primary flex flex-col gap-gutter-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Sarah Johnson · Bright Dental Clinic</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm font-label text-label-sm text-muted">
+                <span data-design-text-token="label-sm">Initial Follow-up</span>
+                <span>·</span>
+                <span class="tabular-nums" data-design-text-token="label-sm">14m ago</span>
+                <span>·</span>
+                <span data-design-text-token="label-sm">Reviewer: Alex Morgan</span>
+              </div>
+              <p class="font-body text-body-sm text-muted line-clamp-2 mt-0.5" data-design-text-token="body-sm">Hi Sarah, thanks for reaching out regarding Bright Dental Clinic&#39;s 4 Austin locations. Based on your Q1 rollout goal...</p>
+              <span class="font-label text-label-sm text-on-primary-container mt-1" data-design-text-token="label-sm">AI Recommendation: Approve &amp; send within 2 hours</span>
+            </div>
+
+            <div role="button" tabindex="0" class="p-gutter-lg hover:bg-surface-container-low flex flex-col gap-gutter-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Michael Anderson · NovaTech Solutions</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm font-label text-label-sm text-muted">
+                <span data-design-text-token="label-sm">Pricing Follow-up</span>
+                <span>·</span>
+                <span class="tabular-nums" data-design-text-token="label-sm">42m ago</span>
+                <span>·</span>
+                <span data-design-text-token="label-sm">Reviewer: Alex Morgan</span>
+              </div>
+              <p class="font-body text-body-sm text-muted line-clamp-2 mt-0.5" data-design-text-token="body-sm">Hi Michael, following up on NovaTech&#39;s multi-tenant CRM requirements. Attached is the Enterprise seat breakdown...</p>
+              <span class="font-label text-label-sm text-muted mt-1" data-design-text-token="label-sm">AI Recommendation: Verify seat count before sending</span>
+            </div>
+
+            <div role="button" tabindex="0" class="p-gutter-lg hover:bg-surface-container-low flex flex-col gap-gutter-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Emily Carter · GreenLeaf Properties</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Approved</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm font-label text-label-sm text-muted">
+                <span data-design-text-token="label-sm">Discovery Recap</span>
+                <span>·</span>
+                <span class="tabular-nums" data-design-text-token="label-sm">2h ago</span>
+                <span>·</span>
+                <span data-design-text-token="label-sm">Reviewer: Hannah Lee</span>
+              </div>
+              <p class="font-body text-body-sm text-muted line-clamp-2 mt-0.5" data-design-text-token="body-sm">Hi Emily, great speaking with you about GreenLeaf&#39;s leasing lead routing. Scheduled for delivery at 2:00 PM.</p>
+            </div>
+
+            <div role="button" tabindex="0" class="p-gutter-lg hover:bg-surface-container-low flex flex-col gap-gutter-xs cursor-pointer">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">David Wilson · Apex Marketing</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-xs bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">Rejected</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm font-label text-label-sm text-muted">
+                <span data-design-text-token="label-sm">Re-engagement</span>
+                <span>·</span>
+                <span class="tabular-nums" data-design-text-token="label-sm">Yesterday</span>
+                <span>·</span>
+                <span data-design-text-token="label-sm">Reviewer: Marcus Chen</span>
+              </div>
+              <p class="font-body text-body-sm text-muted line-clamp-2 mt-0.5" data-design-text-token="body-sm">Draft held back: prospect requested pause on outreach until January budget cycle.</p>
+            </div>
+          </div>
+
+          <!-- Right Message Editor Panel (7 cols) -->
+          <article class="lg:col-span-7 bg-surface border border-outline rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-lg">
+              <!-- Editor Header -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sarah Johnson</h2>
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">92 · Hot</span>
+                    <span id="editor-status-badge" class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending Review</span>
+                  </div>
+                  <p class="font-body text-body-sm text-muted mt-0.5" data-design-text-token="body-sm">To: sarah@brightdentalclinic.com · Initial Follow-up · Assigned to Alex Morgan</p>
+                </div>
+                <button type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-sm bg-surface border border-outline font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                  <span>Regenerate</span>
+                </button>
+              </div>
+
+              <!-- AI Recommendation Banner -->
+              <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary mt-0.5" aria-hidden="true">analytics</span>
+                <div>
+                  <span class="font-label text-label-sm text-on-surface block" data-design-text-token="label-sm">AI Qualification Context</span>
+                  <p class="font-body text-body-sm text-muted mt-0.5" data-design-text-token="body-sm">High-intent multi-location dental clinic (4 Austin sites) targeting Q1 rollout. Draft emphasizes spreadsheet replacement and fast onboarding.</p>
+                </div>
+              </div>
+
+              <!-- Subject & Body Form -->
+              <div class="flex flex-col gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Subject line</span>
+                  <input type="text" value="Automated patient lead intake for Bright Dental Clinic&#39;s 4 Austin locations" class="w-full rounded-sm border border-outline-variant bg-surface px-gutter-md py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Message body</span>
+                  <textarea rows="9" class="w-full rounded-sm border border-outline-variant bg-surface px-gutter-md py-gutter-sm text-body-sm text-on-surface leading-relaxed focus:border-primary focus:ring-1 focus:ring-primary">Hi Sarah,
+
+Thanks for reaching out about streamlining patient callback requests across Bright Dental Clinic&#39;s four Austin locations.
+
+Replacing manual spreadsheets before Q1 is a common first step for multi-site practices. With AI LeadFlow, every inbound web request is automatically qualified, routed to the right front-desk coordinator, and paired with a human-approved follow-up draft in under two minutes.
+
+Would Thursday at 10:00 AM CT or Friday at 1:30 PM CT work for a 20-minute walkthrough tailored to your four-clinic setup?
+
+Best regards,
+Alex Morgan
+Northstar Digital</textarea>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+              <button type="button" onclick="document.getElementById(&#39;editor-status-badge&#39;).textContent=&#39;Rejected&#39;;document.getElementById(&#39;editor-status-badge&#39;).className=&#39;inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-danger-container text-on-danger-container font-label text-label-sm&#39;;" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-danger-container border border-outline text-on-danger-container font-label text-label-lg hover:opacity-90" data-design-text-token="label-lg">Reject</button>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-surface border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-low" data-design-text-token="label-lg">Edit Message</button>
+                <button type="button" onclick="document.getElementById(&#39;editor-status-badge&#39;).textContent=&#39;Approved · Queued&#39;;document.getElementById(&#39;editor-status-badge&#39;).className=&#39;inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-success-container text-on-success-container font-label text-label-sm&#39;;" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:opacity-95" data-design-text-token="label-lg">Approve &amp; Send</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

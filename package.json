@@ -1,0 +1,30 @@
+{
+  "name": "ai-leadflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI LeadFlow — AI-powered CRM and Sales Automation Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:web": "npm run dev --workspace=@ai-leadflow/web",
+    "dev:api": "npm run dev --workspace=@ai-leadflow/api",
+    "build": "npm run build --workspace=@ai-leadflow/shared && npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "eslint": "^9.20.1",
+    "eslint-config-prettier": "^10.0.1",
+    "globals": "^15.15.0",
+    "prettier": "^3.5.1",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0"
+  }
+}
