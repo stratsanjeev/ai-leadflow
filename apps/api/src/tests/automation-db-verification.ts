@@ -364,6 +364,15 @@ try {
   assert.equal((await queue(tamper)).error, 'ineligible');
   console.log('PASS scheduling, cancellation, recipient, channel and content guards');
 
+  const reverted = await draft();
+  await queue(reverted);
+  const old = await claim();
+  await assert.rejects(one("update follow_up_messages set body='modified' where id=(select message_id from approval_queue where id=$1)",reverted),/has been approved/);
+  await one("update follow_up_messages set channel='whatsapp' where id=(select message_id from approval_queue where id=$1)",reverted);
+  await one("update follow_up_messages set channel='email' where id=(select message_id from approval_queue where id=$1)",reverted);
+  assert.equal(await begin(old),null);
+  assert.equal((await state(old.id)).status,'failed');
+  console.log('PASS immutable approved body and restored channel invalidates original approval version');
   const retry = (await queue(await draft())).executionId;
   for (let i = 1; i <= 5; i++) {
     const j = await claim();

@@ -14,6 +14,14 @@ import type { AppEnv } from './config/env.js';
 
 export function createApp(env?: AppEnv): Express {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req,res,next)=>{
+    res.set('Cache-Control','no-store');
+    if(app.locals.cloudflareIngress)res.on('finish',()=>{
+      if(res.statusCode>=500)console.error(JSON.stringify({event:'api_error',status:res.statusCode}));
+    });
+    next();
+  });
 
   const allowedOrigins = env?.corsOrigin
     ?? (process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean) : ['http://localhost:5173']);

@@ -102,7 +102,7 @@ export const ListApprovalsQuerySchema = z.object({
   status: z.string().optional(), // comma-separated lowercase approval statuses
   leadId: z.string().uuid().optional(),
   page: z.coerce.number().int().min(1).max(10000).optional().default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).optional().default(25),
+  pageSize: z.coerce.number().int().min(1).max(20).optional().default(20),
   sortBy: z.enum(['created_at', 'updated_at', 'status']).optional().default('created_at'),
   sortOrder: z.enum(['asc', 'desc']).optional().default('desc'),
 });
@@ -138,9 +138,9 @@ export const ApprovalDetailResponseSchema = z.object({
 export type ApprovalDetailResponse = z.infer<typeof ApprovalDetailResponseSchema>;
 
 const ApprovalListItemSchema = z.object({
-  approval: ApprovalRefSchema,
-  lead: LeadRefSchema,
-  message: MessageRefSchema,
+  approval: ApprovalRefSchema.pick({id:true,organizationId:true,leadId:true,messageId:true,status:true,createdAt:true,revokedAt:true}),
+  lead: LeadRefSchema.pick({id:true,organizationId:true,fullName:true,company:true}),
+  message: MessageRefSchema.pick({id:true,organizationId:true,leadId:true,messageType:true,channel:true,subject:true}),
 });
 export const ApprovalListResponseSchema = z.object({
   items: z.array(ApprovalListItemSchema),

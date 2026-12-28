@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import { ZodSchema } from 'zod';
+import type { ZodSchema } from 'zod';
 import { AppError } from './errors.js';
 
 type Target = 'body' | 'params' | 'query';
@@ -33,7 +33,7 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
         }
 
         if (target === 'body') req.body = result.data;
-        else if (target === 'params') req.params = result.data;
+        else if (target === 'params') req.params = result.data as typeof req.params;
         else req.query = result.data as typeof req.query;
       }
       next();
@@ -43,4 +43,4 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
   };
 }
 
-export { ZodSchema };
+export type { ZodSchema };

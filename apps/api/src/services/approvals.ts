@@ -5,10 +5,11 @@ import { LEAD_ACTIVITY_TYPES } from '@ai-leadflow/shared';
 
 const APPROVAL_STATUSES = ['pending', 'approved', 'rejected', 'executed', 'failed'] as const;
 
+
 interface ApprovalRow {
   id: string; organization_id: string; lead_id: string; message_id: string; status: string;
   reviewed_by: string | null; reviewed_at: string | null; review_notes: string | null;
-  content_hash: string | null; expires_at: string | null; revoked_at: string | null; created_at: string; updated_at: string;
+  expires_at: string | null; revoked_at: string | null; created_at: string; updated_at: string;
 }
 interface MessageRow {
   id: string; organization_id: string; lead_id: string; review_version: string; message_type: string; channel: string | null; recipient: string | null; subject: string | null;
@@ -143,36 +144,26 @@ export async function listApprovals(
     if (invalid.length) throw new AppError(400, 'BAD_REQUEST', `Invalid approval status: ${invalid.join(', ')}`);
   }
 
-  const countQb = sb.from('approval_queue').select('*', { count: 'exact', head: true });
-  applyFilters(countQb, orgId, q.leadId, statuses);
-  const { count, error: countErr } = await countQb;
-  if (countErr) throw new AppError(500, 'INTERNAL_SERVER_ERROR', 'Failed to count approvals');
-
+  // PostgREST returns the filtered total with the page. Only a past-end
+  // range can require a separate count to preserve empty-page semantics.
   const offset = (q.page - 1) * q.pageSize;
-  const pageQb = sb.from('approval_queue').select('*');
+  const pageQb = sb.from('approval_summaries').select('approval,lead,message', { count: 'exact' });
   applyFilters(pageQb, orgId, q.leadId, statuses);
-  pageQb.order(q.sortBy, { ascending: q.sortOrder === 'asc' }).range(offset, offset + q.pageSize - 1);
-  const { data: rows, error: rowErr } = await pageQb;
-  if (rowErr) throw new AppError(500, 'INTERNAL_SERVER_ERROR', 'Failed to list approvals');
-
-  const items = (rows ?? []) as ApprovalRow[];
-  const leadIds = [...new Set(items.map((r) => r.lead_id))];
-  const messageIds = [...new Set(items.map((r) => r.message_id))];
-  const { data: leadRows } = leadIds.length ? await sb.from('leads').select('id,organization_id,full_name,email,company,status').eq('organization_id', orgId).in('id', leadIds) : { data: [] };
-  const { data: messageRows } = messageIds.length
-    ? await sb.from('follow_up_messages').select('id,organization_id,lead_id,review_version,message_type,channel,recipient,subject,body,status,generated_by_ai,created_by,edited_by,edited_at,created_at,updated_at').eq('organization_id', orgId).in('id', messageIds)
-    : { data: [] };
-
-  const leadMap = new Map((leadRows ?? []).map((l: any) => [l.id, l as LeadRow]));
-  const messageMap = new Map((messageRows ?? []).map((m: any) => [m.id, m as MessageRow]));
-
-  const total = count ?? 0;
+  const page = await pageQb.order(q.sortBy, { ascending: q.sortOrder === 'asc' }).order('id').range(offset, offset + q.pageSize - 1);
+  let count = page.count;
+  if (page.error) {
+    if (offset === 0 || page.status !== 416 || page.error.code !== 'PGRST103')
+      throw new AppError(500, 'INTERNAL_SERVER_ERROR', 'Failed to list approvals');
+    const fallback = sb.from('approval_queue').select('id', { count: 'exact', head: true });
+    applyFilters(fallback, orgId, q.leadId, statuses);
+    const summary = await fallback;
+    if (summary.error) throw new AppError(500, 'INTERNAL_SERVER_ERROR', 'Failed to count approvals');
+    count = summary.count;
+  }
+  if (count == null) throw new AppError(500, 'INTERNAL_SERVER_ERROR', 'Missing approval count');
+  const total = count;
   return {
-    items: items.map((a) => ({
-      approval: mapApproval(a),
-      lead: leadMap.get(a.lead_id) ? mapLeadRef(leadMap.get(a.lead_id)!) : null,
-      message: messageMap.get(a.message_id) ? mapMessage(messageMap.get(a.message_id)!) : null,
-    })),
+    items: page.data ?? [],
     pagination: {
       page: q.page, pageSize: q.pageSize, total,
       totalPages: Math.ceil(total / q.pageSize), hasMore: q.page * q.pageSize < total,
@@ -182,14 +173,13 @@ export async function listApprovals(
 
 export async function getApproval(orgId: string, approvalId: string) {
   const sb = getSupabaseAdmin();
-  const { data: a } = await sb.from('approval_queue').select('*').eq('id', approvalId).eq('organization_id', orgId).maybeSingle();
-  if (!a) throw new AppError(404, 'NOT_FOUND', 'Approval not found');
-  const approval = a as ApprovalRow;
-  const [{ data: lead }, { data: message }, { data: history }] = await Promise.all([
-    sb.from('leads').select('*').eq('organization_id', orgId).eq('id', approval.lead_id).maybeSingle(),
-    sb.from('follow_up_messages').select('*').eq('organization_id', orgId).eq('id', approval.message_id).maybeSingle(),
-    sb.from('approval_history').select('*').eq('organization_id', orgId).eq('approval_id', approvalId).order('created_at', { ascending: true }),
-  ]);
+  const {data,error}=await sb.from('review_snapshot').select('approval,lead,message,history')
+    .eq('organization_id',orgId).eq('id',approvalId).maybeSingle();
+  if(error) throw AppError.internal('Failed to read approval');
+  if(!data) throw AppError.notFound('Approval not found');
+  const {approval,lead,message,history}=data as unknown as {
+    approval:ApprovalRow;lead:LeadRow|null;message:MessageRow|null;history:HistoryRow[];
+  };
   return {
     approval: mapApproval(approval),
     lead: lead ? mapLeadRef(lead as LeadRow) : null,

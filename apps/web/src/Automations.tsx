@@ -38,7 +38,7 @@ function Execution({ id }: { id: string }) {
     a = useAction(),
     [mode, set] = useState('');
   const base = 'automations/' + org + '/';
-  const q = useRead(base + 'executions/' + id, S.ExecutionStatusResponseSchema, undefined, 15000);
+  const q = useRead(base + 'executions/' + id, S.ExecutionStatusResponseSchema, undefined, 60000);
   return (
     <Load q={q}>
       {({ execution: e, approvalStatus, messageStatus }) => {
@@ -194,7 +194,7 @@ export default function Automations() {
   const status = params.get('status') ?? '',
     base = 'automations/' + org + '/';
   const workflows = useRead(base + 'workflows', S.WorkflowListResponseSchema);
-  const stats = useRead(base + 'stats', S.AutomationStatsSchema, undefined, 20000);
+  const stats = useRead(base + 'stats', S.AutomationStatsSchema, undefined, 60000);
   const list = useRead(
     base +
       'executions?limit=15&offset=' +
@@ -202,7 +202,7 @@ export default function Automations() {
       (status ? '&status=' + encodeURIComponent(status) : ''),
     S.ExecutionListResponseSchema,
     undefined,
-    20000,
+    60000,
   );
   const [workflow, pick] = useState('');
   const selected = workflow ? workflows.data?.find((w) => w.id === workflow) : workflows.data?.[0];

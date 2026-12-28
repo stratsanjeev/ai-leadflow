@@ -24,7 +24,12 @@ approvalsRouter.get(
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as { status?: string; leadId?: string; page: number; pageSize: number; sortBy: string; sortOrder: 'asc' | 'desc' };
     const result = await approvals.listApprovals(req.params.orgId, q);
-    res.json(result);
+    const json=JSON.stringify(result);
+    if(new TextEncoder().encode(json).length>65536){
+      res.status(413).json({error:{code:'PAGE_TOO_LARGE',message:'Request a smaller approval page.'}});
+      return;
+    }
+    res.type('json').send(json);
   }),
 );
 

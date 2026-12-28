@@ -189,12 +189,12 @@ export default function Dashboard({ name }: { name: string }) {
     'approvals/' + org + '?status=pending&pageSize=4',
     S.ApprovalListResponseSchema,
   );
-  const stats = useRead('automations/' + org + '/stats', S.AutomationStatsSchema, undefined, 30000);
+  const stats = useRead('automations/' + org + '/stats', S.AutomationStatsSchema, undefined, 60000);
   const runs = useRead(
     'automations/' + org + '/executions?limit=5',
     S.ExecutionListResponseSchema,
     undefined,
-    30000,
+    60000,
   );
   const hour = new Date().getHours();
   return (

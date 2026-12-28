@@ -99,3 +99,9 @@ backups/
 /__inspect.ts
 /__rls*.ts
 /apps/api/_introspect.mjs
+
+# Cloudflare local secrets and runtime state
+.dev.vars*
+.wrangler/
+
+/supabase/functions/dispatch/index.js

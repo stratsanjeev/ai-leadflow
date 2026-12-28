@@ -1,3 +1,4 @@
+import { getSupabaseAdmin } from '../db/supabase.js';
 import { Router } from 'express';
 import { PublicLeadIngestSchema } from '@ai-leadflow/shared';
 import { validate } from '../middleware/validate.js';
@@ -23,6 +24,13 @@ publicRouter.post(
   intakeRateLimit,
   validate({ body: PublicLeadIngestSchema }),
   asyncHandler(async (req, res) => {
+    if(req.app.locals.cloudflareIngress){
+      const {data,error}=await getSupabaseAdmin().rpc('allow_intake',{p_ip:res.locals.intakeAddress}).abortSignal(AbortSignal.timeout(5000));
+      if(error||data!==true){
+        res.set('Retry-After','60').status(error?503:429).json({error:{code:error?'UNAVAILABLE':'RATE_LIMITED',message:'Try again later.'}});
+        return;
+      }
+    }
     await leadsService.createPublicLead(req.body);
     res.status(202).json({ success: true });
   }),

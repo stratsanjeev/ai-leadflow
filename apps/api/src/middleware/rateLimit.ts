@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import type { Request, RequestHandler } from 'express';
 
 interface Bucket {
@@ -18,13 +19,20 @@ export function rateLimit(options: { windowMs: number; max: number; key?: (req: 
 
   let nextSweep = 0;
   return (req, _res, next) => {
-    const identifier = key ? key(req) : (req.ip ?? 'unknown');
+    // Only the Cloudflare entry trusts its platform-set client address.
+    const edgeIp = req.app.locals.cloudflareIngress ? req.get('cf-connecting-ip') : undefined;
+    const identifier = key ? key(req) : (edgeIp && isIP(edgeIp) ? edgeIp : req.ip ?? 'unknown');
     const now = Date.now();
     if (now >= nextSweep) {
       nextSweep = now + windowMs;
       for (const [id, entry] of buckets) if (entry.resetAt <= now) buckets.delete(id);
     }
+    _res.locals.intakeAddress=identifier;
     let bucket = buckets.get(identifier);
+    if(!bucket && buckets.size>=4096){
+      _res.status(429).json({error:{code:'RATE_LIMITED',message:'Try again later.'}});
+      return;
+    }
     if (!bucket || bucket.resetAt <= now) {
       bucket = { count: 0, resetAt: now + windowMs };
       buckets.set(identifier, bucket);

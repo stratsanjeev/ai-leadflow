@@ -181,7 +181,7 @@ function History({ id, path }: { id: string; path: string }) {
                   <Icon name="mail" />
                   <div className="grow min-w-0">
                     <strong>{m.subject || m.messageType}</strong>
-                    <small className="truncate">{m.body}</small>
+                    <small className="truncate">{m.channel}</small>
                   </div>
                   <Badge value={a.revokedAt ? 'revoked' : a.status} />
                 </Link>
@@ -350,7 +350,7 @@ export default function Detail() {
     path,
     S.LeadDetailResponseSchema,
     undefined,
-    15000,
+    60000,
     S.OrgLeadParamsSchema.safeParse({ orgId: org, leadId: id }).success,
   );
   const members = useMemberNames(org, self, [q.data?.assignedTo]);

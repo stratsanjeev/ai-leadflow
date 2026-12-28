@@ -47,10 +47,10 @@ export type TenantProviders = EmailProvider &
     channels: ('email' | 'whatsapp')[];
   };
 
-export function workerProviders(env: NodeJS.ProcessEnv): TenantProviders {
+export function workerProviders(env: NodeJS.ProcessEnv, transport: typeof fetch = fetch): TenantProviders {
   const org = z.string().uuid().safeParse(env.DELIVERY_ORG_ID);
   if (!org.success) throw new Error('Set DELIVERY_ORG_ID to the sending organization UUID');
-  const adapters = providers(env);
+  const adapters = providers(env,transport);
   if (
     !adapters.channels.length ||
     (Object.keys(emailConfig.shape).some((k) => env[k]) && !adapters.channels.includes('email')) ||

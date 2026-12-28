@@ -333,6 +333,8 @@ describe('GET /api/approvals/:orgId', () => {
     expect(res.body.items.length).toBe(2);
     const { items } = ApprovalListResponseSchema.parse(res.body);
     for (const { approval, lead, message } of items) {
+      expect(message).not.toHaveProperty('body');
+      expect(message).not.toHaveProperty('reviewVersion');
       expect(message.organizationId).toBe(ORG_A);
       expect(message.leadId).toBe(lead.id);
       expect(message.leadId).toBe(approval.leadId);

@@ -216,6 +216,20 @@ export class FakeSupabase {
     if (table === 'leads') {
       for (const lead of (this.tables.leads ??= [])) lead.qualification_revision ??= randomUUID();
     }
+    if(table==='review_snapshot')return this.rows('approval_queue').map(a=>({
+      id:a.id,organization_id:a.organization_id,approval:a,
+      lead:this.rows('leads').find(l=>l.organization_id===a.organization_id&&l.id===a.lead_id)??null,
+      message:this.rows('follow_up_messages').find(m=>m.organization_id===a.organization_id&&m.id===a.message_id&&m.lead_id===a.lead_id)??null,
+      history:this.rows('approval_history').filter(h=>h.organization_id===a.organization_id&&h.approval_id===a.id&&h.lead_id===a.lead_id&&h.message_id===a.message_id)
+    }));
+    if(table==='approval_summaries')return this.rows('approval_queue').map(a=>{
+      const l=this.rows('leads').find(r=>r.organization_id===a.organization_id&&r.id===a.lead_id);
+      const m=this.rows('follow_up_messages').find(r=>r.organization_id===a.organization_id&&r.id===a.message_id&&r.lead_id===a.lead_id);
+      const organizationId=a.organization_id;
+      return {...a,approval:{id:a.id,organizationId,leadId:a.lead_id,messageId:a.message_id,status:a.status,createdAt:a.created_at,revokedAt:a.revoked_at??null},
+        lead:l?{id:l.id,organizationId,fullName:l.full_name,company:l.company}:null,
+        message:m?{id:m.id,organizationId,leadId:m.lead_id,messageType:m.message_type,channel:m.channel??null,subject:m.subject?.slice(0,120)??null}:null};
+    });
     if (table === 'leads_with_qualification') {
       return this.rows('leads').map(lead => {
         const q = this.rows('lead_qualifications').find(row => row.organization_id === lead.organization_id

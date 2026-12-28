@@ -363,12 +363,16 @@ isOneToOne: false
                 }
           }
           Views: {
+            review_snapshot: {Row: {id:string;organization_id:string;approval:Json;lead:Json;message:Json;history:Json};Relationships:[]};
+            approval_summaries: {Row: {id:string;organization_id:string;lead_id:string;status:string;created_at:string;updated_at:string;approval:Json;lead:Json;message:Json};Relationships:[]};
             leads_with_qualification: {
               Row: Pick<Database['public']['Tables']['leads']['Row'], 'id'|'organization_id'|'full_name'|'email'|'phone'|'company'|'lead_source'|'interested_service'|'enquiry_message'|'assigned_to'|'status'|'priority'|'ai_score'|'ai_score_tier'|'is_archived'|'created_at'|'updated_at'>;
               Relationships: [];
             }
           }
           Functions: {
+allow_intake:{Args:{p_ip:string};Returns:boolean},
+admit_dispatch:{Args:{p_tick:number};Returns:boolean},
 claim_qualification: {Args:{p_org:string;p_lead:string;p_actor:string;p_revision:string;p_force:boolean};Returns:string|null},
 finish_qualification: {Args:{p_org:string;p_lead:string;p_actor:string;p_token:string;p_result:Json};Returns:Json},
 invite_member: {Args:{p_org:string;p_actor:string;p_membership:string;p_email:string;p_role:string};Returns:Json},

@@ -42,7 +42,7 @@ function localInstant(value: string) {
     pad(Math.abs(offset) % 60)
   );
 }
-function Content({ message: m }: { message: S.ApprovalListItem['message'] }) {
+function Content({ message: m }: { message: S.ApprovalDetailResponse['message'] }) {
   return (
     <div className="stack">
       <div className="row">
@@ -425,7 +425,7 @@ export default function Approvals() {
                       <strong>{l.fullName}</strong>
                       <small>{fmt(a.createdAt)}</small>
                     </div>
-                    <p className="truncate">{m.subject || m.body}</p>
+                    <p className="truncate">{m.subject || m.messageType}</p>
                     <div className="between">
                       <small>
                         {l.company} · {m.channel}
