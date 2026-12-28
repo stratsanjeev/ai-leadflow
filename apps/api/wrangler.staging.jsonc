@@ -1,0 +1,24 @@
+{
+  "name": "ai-leadflow-staging-api",
+  "main": "cloudflare/staging.mjs",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+    },
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "SUPABASE_JWT_ALG": "ES256",
+    "AI_PROVIDER": "openai-compat",
+    "AI_BASE_URL": "https://fixture.invalid/v1",
+    "AI_API_KEY": "simulation-only",
+    "AI_MODEL": "fixture",
+    "AI_MAX_RETRIES": "0",
+  },
+}
