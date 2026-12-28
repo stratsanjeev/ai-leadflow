@@ -1,7 +1,7 @@
 // Windows-only local proof. No migrations or provider credentials.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomUUID, randomBytes, createHmac } from 'node:crypto';
+import { randomUUID, randomBytes, createHmac, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -28,10 +28,11 @@ const org = randomUUID(),
   sales = randomUUID(),
   other = randomUUID(),
   lead = randomUUID();
-function jwt(sub = owner, overrides = {}, key = signing) {
+const {publicKey, privateKey} = generateKeyPairSync('ec', {namedCurve:'P-256'});
+function jwt(sub = owner, overrides = {}, key = privateKey) {
   const enc = (v) => Buffer.from(JSON.stringify(v)).toString('base64url');
   const data =
-    enc({ alg: 'HS256', typ: 'JWT' }) +
+    enc({ alg: typeof key === 'string' ? 'HS256' : 'ES256', typ: 'JWT', kid: 'fixture' }) +
     '.' +
     enc({
       sub,
@@ -41,9 +42,10 @@ function jwt(sub = owner, overrides = {}, key = signing) {
       exp: Math.floor(Date.now() / 1000) + 1200,
       ...overrides,
     });
+  if (typeof key !== 'string') return data + '.' + sign('sha256', Buffer.from(data), { key, dsaEncoding:'ieee-p1363' }).toString('base64url');
   return data + '.' + createHmac('sha256', key).update(data).digest('base64url');
 }
-const service = jwt(randomUUID(), { role: 'service_role' }),
+const service = jwt(randomUUID(), { role: 'service_role' }, signing),
   auth = jwt();
 const db = new pg.Client();
 let responseBytes = 0;
@@ -94,7 +96,7 @@ async function setup() {
         compatibilityFlags: config.compatibility_flags,
         bindings: {
           SUPABASE_URL: origin,
-          SUPABASE_JWT_SECRET: signing,
+          SUPABASE_JWT_ALG: 'ES256',
           SUPABASE_SERVICE_ROLE_KEY: service,
           CORS_ORIGIN: cors,
           AI_API_KEY: 'simulated-ai-key',
@@ -102,6 +104,7 @@ async function setup() {
         },
         outboundService: async (req) => {
           const url = new URL(req.url);
+          if (url.href === origin + '/auth/v1/.well-known/jwks.json') return Response.json({ keys: [{ ...publicKey.export({format:'jwk'}), kid:'fixture', alg:'ES256' }] });
           if (url.href === 'https://fixture.invalid/v1/chat/completions') {
             const data = {
               score: 88,

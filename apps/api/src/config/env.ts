@@ -13,8 +13,20 @@ export interface AppEnv {
   nodeEnv: string;
   corsOrigin: string[];
   supabaseUrl: string;
-  supabaseJwtSecret: string;
   supabaseServiceRoleKey: string;
+}
+
+// Pin the algorithm in server configuration, never derive it from a token.
+export function jwtMode(nodeEnv = process.env.NODE_ENV): 'ES256' | 'HS256' {
+  const secret = process.env.SUPABASE_JWT_SECRET;
+  const mode = process.env.SUPABASE_JWT_ALG || (nodeEnv === 'test' && secret ? 'HS256' : 'ES256');
+  if (mode === 'HS256' && (nodeEnv === 'test' || nodeEnv === 'development') &&
+      secret && secret.length >= 32) return mode;
+  if (mode !== 'ES256' || secret) throw new Error('Invalid Supabase JWT configuration');
+  const url = new URL(process.env.SUPABASE_URL || '');
+  if (url.protocol !== 'https:' || url.origin !== process.env.SUPABASE_URL)
+    throw new Error('ES256 requires a trusted HTTPS Supabase origin');
+  return mode;
 }
 
 // Insecure values that must never be accepted in production.
@@ -29,7 +41,6 @@ const INSECURE_SECRET_PATTERNS = [
 function isInsecureSecret(value: string | undefined): boolean {
   if (!value) return false;
   if (INSECURE_SECRET_PATTERNS.some((re) => re.test(value))) return true;
-  // Very short secrets are not acceptable for HS256 signing keys.
   if (value.length < 32) return true;
   return false;
 }
@@ -50,10 +61,7 @@ export function validateEnv(nodeEnv: string = process.env.NODE_ENV ?? 'developme
   else if (nodeEnv === 'production' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(supabaseUrl))
     errors.push('SUPABASE_URL must be a HTTPS remote host in production (got a local/loopback URL)');
 
-  const jwtSecret = process.env.SUPABASE_JWT_SECRET;
-  if (!jwtSecret) errors.push('SUPABASE_JWT_SECRET is required');
-  else if (nodeEnv === 'production' && isInsecureSecret(jwtSecret))
-    errors.push('SUPABASE_JWT_SECRET looks like a placeholder/test secret and is not allowed in production');
+  try { jwtMode(nodeEnv); } catch { errors.push('Invalid Supabase JWT configuration'); }
 
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceRoleKey) errors.push('SUPABASE_SERVICE_ROLE_KEY is required');
@@ -74,7 +82,6 @@ export function validateEnv(nodeEnv: string = process.env.NODE_ENV ?? 'developme
     nodeEnv,
     corsOrigin,
     supabaseUrl: supabaseUrl as string,
-    supabaseJwtSecret: jwtSecret as string,
     supabaseServiceRoleKey: serviceRoleKey as string,
   };
 }

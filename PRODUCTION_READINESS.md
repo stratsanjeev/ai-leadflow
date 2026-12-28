@@ -1,6 +1,6 @@
 # Phase 7 review and release gates
 
-**Decision — local candidate only. Hosted checks NOT RUN.** Keep production disabled. No hosted CPU percentile, provider delivery, uptime or production capacity has been verified.
+**Decision — hosted database and Auth verified in isolation. Public deployment pending.** Keep production disabled. No hosted CPU percentile, provider delivery, uptime or production capacity has been verified.
 
 ## Security boundaries
 
@@ -10,7 +10,9 @@
 - Bound request sizes and polling. Local throttling is per isolate. Public intake additionally shares bounded database counters. Collisions can throttle unrelated visitors and floods can consume Worker and database quotas before rejection. Monitor abuse and restrict ingress before launch. Log correlation IDs, counts and status only. Inspect platform logging separately for URLs, auth headers, request bodies, provider content and customer data. Rotate exposed credentials and invalidate prior sessions.
 - Restrict AI endpoints to operator-controlled HTTPS hosts. Treat lead text and generated content as untrusted. Require human review, consent, sender/domain verification and applicable templates. Never enable an unbudgeted provider. Scheduler signatures authorize a wake-up only. Replays are rejected. Disable Cron during key rotation and investigate all uncertain attempts before resubmission.
 
-## Hosted acceptance checklist — all NOT RUN
+## Hosted acceptance checklist — full deployment still pending
+
+Database installation, hosted signup via admin-generated link, login, session refresh, tenant checks, browser grants and rollback-only queue checks passed with a local API. Public email signup, actual hosted Workers, Pages, Cron, Edge and live delivery remain unverified. See DEPLOYMENT.md for the current ES256 and migration requirements.
 
 Use a separate approved staging project with synthetic tenants, disabled live egress and a controlled delivery stub. Never point tests at production. Record versions, trace IDs, counts, timings and redacted evidence.
 

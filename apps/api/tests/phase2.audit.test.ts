@@ -96,7 +96,7 @@ function signToken(opts: { sub?: string; email?: string; issuer?: string; expire
   let jwt = new SignJWT(payload).setProtectedHeader({ alg: 'HS256' });
   if (opts.sub !== undefined) jwt = jwt.setSubject(opts.sub);
   jwt = jwt.setIssuer(opts.issuer ?? ISSUER).setAudience('authenticated').setIssuedAt();
-  if (opts.expiresIn !== undefined) jwt = jwt.setExpirationTime(opts.expiresIn);
+  jwt = jwt.setExpirationTime(opts.expiresIn ?? '1h');
   return jwt.sign(opts.secret ?? JWT_SECRET);
 }
 
