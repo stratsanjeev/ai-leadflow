@@ -380,6 +380,16 @@ export default function Detail() {
                   <Score lead={l} />
                 </div>
                 <div className="row">
+                  {admin && (
+                    <button
+                      onClick={() => {
+                        setArchive(l);
+                        set('suppress');
+                      }}
+                    >
+                      Record opt-out
+                    </button>
+                  )}
                   {(admin || l.assignedTo === user) && (
                     <button onClick={() => set('edit')}>Edit lead</button>
                   )}
@@ -434,6 +444,30 @@ export default function Detail() {
               </div>
               {modal === 'edit' && <LeadEditor lead={l} close={() => set('')} />}
               {modal === 'message' && <Generate id={l.id} close={() => set('')} />}
+              {modal === 'suppress' && archive && (
+                <Modal title="Record opt-out?" busy={action.busy} close={() => set('')}>
+                  <p>
+                    Permanently block outreach to {archive.fullName} and their current email and
+                    phone in this organization. Submissions already in progress cannot be recalled.
+                  </p>
+                  {action.feedback}
+                  <button
+                    disabled={action.busy}
+                    onClick={() =>
+                      void action.run(
+                        () =>
+                          post(path + '/suppress', S.SuppressionResponseSchema, {
+                            expectedUpdatedAt: archive.updatedAt,
+                          }),
+                        'Opt-out recorded',
+                        () => set(''),
+                      )
+                    }
+                  >
+                    Confirm opt-out
+                  </button>
+                </Modal>
+              )}
               {modal === 'archive' && archive && (
                 <Modal
                   title={archive.isArchived ? 'Restore lead?' : 'Archive lead?'}

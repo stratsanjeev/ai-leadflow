@@ -56,16 +56,13 @@ export function asyncHandler(
   };
 }
 
+export function appErrorBody(err: AppError): ApiErrorBody {
+  return {error:{code:err.code,message:err.message,...(err.details !== undefined ? {details:err.details}:{})}};
+}
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof AppError) {
-    const body: ApiErrorBody = {
-      error: {
-        code: err.code,
-        message: err.message,
-        ...(err.details !== undefined ? { details: err.details } : {}),
-      },
-    };
-    return res.status(err.statusCode).json(body);
+    return res.status(err.statusCode).json(appErrorBody(err));
   }
 
   // Malformed JSON from express.json() etc.
@@ -77,6 +74,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request payload is too large' } });
   }
 
-  console.error('[api] unhandled error:', err);
+  console.error('[api] unhandled error');
   return res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Internal server error' } });
 };

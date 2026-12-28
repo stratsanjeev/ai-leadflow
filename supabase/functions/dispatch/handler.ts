@@ -42,7 +42,7 @@ export async function dispatch(
     ))
   )
     return reply(403);
-  if (env.DISPATCH_ENABLED !== 'true') return reply(503);
+  if (env.DISPATCH_ENABLED !== 'true' || env.DELIVERY_ENABLED !== 'true') return reply(503);
   let count = 0;
   try {
     const batch = Number(env.DISPATCH_BATCH ?? 1);

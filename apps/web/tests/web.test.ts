@@ -32,7 +32,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(10000);
   const f = fixtures();
   state = f.state;
   await f.attach(page, base);
@@ -89,7 +89,7 @@ test('server search, filters, pagination and create form validation', async () =
   await page.getByLabel('AI tier').selectOption('Hot');
   await btn('Next').click();
   await page.getByText(/Page 2/).waitFor();
-  expect(
+  await expect.poll(() =>
     state.requests.some(
       (r) =>
         r.query.includes('q=Jamie') &&

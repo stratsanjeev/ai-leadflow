@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, randomBytes, createHmac } from 'node:crypto';
 import { dispatch } from './dispatch/handler.ts';
 
-async function run(batch, elapsed = 0, age = 0, enabled = 'true') {
+async function run(batch, elapsed = 0, age = 0, enabled = 'true', delivery = 'true') {
   const key = randomBytes(32).toString('hex');
   const tick = String(Math.floor(Date.now() / 1000) - age);
   const req = new Request('https://test.invalid', {
@@ -21,6 +21,7 @@ async function run(batch, elapsed = 0, age = 0, enabled = 'true') {
     req,
     {
       DISPATCH_ENABLED: enabled,
+      DELIVERY_ENABLED: delivery,
       SCHEDULER_SECRET: key,
       DISPATCH_BATCH: String(batch),
       SUPABASE_URL: 'https://fixture.invalid',
@@ -52,6 +53,7 @@ async function run(batch, elapsed = 0, age = 0, enabled = 'true') {
 test('signed but expired, paused and invalid batches never reach the queue', async () => {
   assert.deepEqual(await run(1, 0, 90), [403, 0, 0]);
   assert.deepEqual(await run(1, 0, 0, 'false'), [503, 0, 0]);
+  assert.deepEqual(await run(1, 0, 0, 'true', 'false'), [503, 0, 0]);
   for (const size of [0, 1.5, 6]) assert.deepEqual(await run(size), [503, 0, 0]);
 });
 test('bounded claims include invalidated deliveries', async () =>

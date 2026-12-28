@@ -63,6 +63,7 @@ export class OpenAICompatProvider implements AIProvider {
     try {
       const res = await fetch(`${this.cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST',
+        redirect: 'manual',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.cfg.apiKey}`,
@@ -70,7 +71,7 @@ export class OpenAICompatProvider implements AIProvider {
         body: JSON.stringify({
           model: this.cfg.model,
           temperature: args.temperature,
-          ...(args.maxTokens ? { max_tokens: args.maxTokens } : {}),
+          max_tokens: Math.max(1, Math.min(args.maxTokens ?? 1024, 2048)),
           messages: [
             { role: 'system', content: args.systemPrompt },
             { role: 'user', content: args.userPrompt },
@@ -83,8 +84,25 @@ export class OpenAICompatProvider implements AIProvider {
       if (res.status >= 500) throw new AIBusinessError(`AI upstream responded ${res.status}`, true);
       if (!res.ok) throw new AIBusinessError(`AI upstream responded ${res.status}`);
 
-      const payload = (await res.json()) as any;
-      const content: unknown = payload?.choices?.[0]?.message?.content;
+      const reader = res.body?.getReader();
+      if (!reader) throw new AIMalformedOutputError('Missing provider response');
+      let size = 0;
+      const chunks: Uint8Array[] = [];
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 131072) {
+          void reader.cancel().catch(() => {});
+          throw new AIMalformedOutputError('Provider response too large');
+        }
+        chunks.push(value);
+      }
+      const decoder = new TextDecoder();
+      const text = chunks.map(chunk => decoder.decode(chunk,{stream:true})).join('') + decoder.decode();
+      let content: unknown;
+      try { content = JSON.parse(text)?.choices?.[0]?.message?.content; }
+      catch { throw new AIMalformedOutputError('Malformed provider response'); }
       if (typeof content !== 'string') {
         throw new AIMalformedOutputError('AI response did not contain message content');
       }
@@ -97,7 +115,7 @@ export class OpenAICompatProvider implements AIProvider {
     } catch (e) {
       if (e instanceof AIError) throw e;
       if (e instanceof Error && e.name === 'AbortError') throw new AITimeoutError(this.cfg.timeoutMs);
-      throw new AIBusinessError(`AI request failed: ${e instanceof Error ? e.message : 'unknown'}`, true);
+      throw new AIBusinessError('AI transport failed', true);
     } finally {
       clearTimeout(timer);
     }

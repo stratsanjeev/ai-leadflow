@@ -6,6 +6,8 @@ import { getSupabaseAdmin } from './db/supabase.js';
 import { workerProviders } from './services/delivery.js';
 import { processNext, QueueError } from './services/queueWorker.js';
 
+if (process.env.DELIVERY_ENABLED !== 'true') throw new Error('Live delivery disabled');
+
 const config = z
   .object({
     WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),

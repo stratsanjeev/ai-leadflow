@@ -325,3 +325,5 @@ export const LEAD_SORT_FIELDS = [
   'lead_source',
 ] as const;
 export type LeadSortField = (typeof LEAD_SORT_FIELDS)[number];
+
+export const SuppressionResponseSchema = z.object({ suppressed: z.literal(true) });

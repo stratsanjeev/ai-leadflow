@@ -1,5 +1,7 @@
 # Phase 7 review and release gates
 
+**Current verdict — restricted pilot only.** See DEPLOYMENT.md for current URLs, release controls, quota risks and rollback. Live AI, delivery and scheduled execution are disabled. Earlier staging and release checklists below are historical.
+
 **Decision — hosted database and Auth verified in isolation. Public deployment pending.** Keep production disabled. No hosted CPU percentile, provider delivery, uptime or production capacity has been verified.
 
 ## Security boundaries

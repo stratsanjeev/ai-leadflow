@@ -99,6 +99,8 @@ async function setup() {
           SUPABASE_JWT_ALG: 'ES256',
           SUPABASE_SERVICE_ROLE_KEY: service,
           CORS_ORIGIN: cors,
+          AI_ENABLED: 'true',
+          AI_MODEL: 'fixture',
           AI_API_KEY: 'simulated-ai-key',
           AI_BASE_URL: 'https://fixture.invalid/v1',
         },

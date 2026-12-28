@@ -321,6 +321,7 @@ function Shell({
           </div>
         </header>
         <main id="content" tabIndex={-1}>
+          {import.meta.env.VITE_SERVICES_PAUSED === 'true' && <p role="status">AI not configured | Outreach disabled | Scheduler paused</p>}
           <Routes>
             <Route path="/" element={<Dashboard name={name} />} />
             <Route path="/leads" element={<Leads />} />

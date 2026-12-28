@@ -15,20 +15,21 @@ export function getAiProvider(): AIProvider {
       `Unsupported AI_PROVIDER "${provider}". Supported: "openai-compat".`,
     );
   }
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    throw new AIConfigurationError(
-      'AI is not configured: set AI_API_KEY (and optionally AI_MODEL, AI_BASE_URL). ' +
-        'In tests, inject a provider instead.',
-    );
-  }
-  return new OpenAICompatProvider({
-    apiKey,
-    model: process.env.AI_MODEL ?? 'gpt-4o-mini',
-    baseUrl: process.env.AI_BASE_URL ?? 'https://api.openai.com/v1',
-    timeoutMs: Number.parseInt(process.env.AI_TIMEOUT_MS ?? '30000', 10),
-    maxRetries: Number.parseInt(process.env.AI_MAX_RETRIES ?? '2', 10),
-  });
+  const apiKey = process.env.AI_API_KEY?.trim();
+  const model = process.env.AI_MODEL?.trim();
+  const baseUrl = process.env.AI_BASE_URL?.trim();
+  if (process.env.AI_ENABLED !== 'true' || !apiKey || !model || !baseUrl)
+    throw new AIConfigurationError('AI is disabled or missing provider configuration.');
+  let endpoint: URL;
+  try { endpoint = new URL(baseUrl); } catch { throw new AIConfigurationError('Invalid AI endpoint'); }
+  if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash)
+    throw new AIConfigurationError('Invalid AI endpoint');
+  const timeoutMs = Number(process.env.AI_TIMEOUT_MS ?? 15000);
+  const maxRetries = Number(process.env.AI_MAX_RETRIES ?? 0);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000 ||
+      !Number.isInteger(maxRetries) || maxRetries < 0 || maxRetries > 2)
+    throw new AIConfigurationError('Invalid AI timeout or retry limit');
+  return new OpenAICompatProvider({apiKey,model,baseUrl,timeoutMs,maxRetries});
 }
 
 // Re-export error types so services/tests can import them from the facade.

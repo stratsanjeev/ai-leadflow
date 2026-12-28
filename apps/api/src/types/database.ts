@@ -377,6 +377,10 @@ isOneToOne: false
             }
           }
           Functions: {
+            suppress_lead: {
+              Args: { p_org: string; p_actor: string; p_lead: string; p_expected: string };
+              Returns: boolean;
+            };
 allow_intake:{Args:{p_ip:string};Returns:boolean},
 admit_dispatch:{Args:{p_tick:number};Returns:boolean},
 claim_qualification: {Args:{p_org:string;p_lead:string;p_actor:string;p_revision:string;p_force:boolean};Returns:string|null},

@@ -1,3 +1,6 @@
+import { z } from 'zod';
+import { getSupabaseAdmin } from '../db/supabase.js';
+import { AppError } from '../middleware/errors.js';
 import { Router } from 'express';
 import {
   CreateLeadSchema,
@@ -165,5 +168,22 @@ leadRouter.delete(
       req.user!.id,
     );
     res.json({ success: true, leadId: result.leadId });
+  }),
+);
+
+leadRouter.post(
+  '/:orgId/:leadId/suppress',
+  requireAuth,
+  validate({ params: OrgLeadParamsSchema, body: z.object({expectedUpdatedAt:z.string().datetime({offset:true})}).strict() }),
+  loadMembership,
+  requireAdminOrOwner,
+  asyncHandler(async (req, res) => {
+    const {data,error}=await getSupabaseAdmin().rpc('suppress_lead',{
+      p_org:req.membership!.organizationId,p_actor:req.user!.id,
+      p_lead:req.params.leadId,p_expected:req.body.expectedUpdatedAt
+    });
+    if(error) throw AppError.internal();
+    if(!data) throw AppError.conflict('Reload the lead and check your permissions','STALE_LEAD');
+    res.json({suppressed:true});
   }),
 );

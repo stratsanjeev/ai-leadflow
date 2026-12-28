@@ -1,5 +1,14 @@
 # Native delivery operations
 
+## Production controls
+
+Production dispatch is paused. See DEPLOYMENT.md for current release settings. For Resend verify the sending domain and set RESEND_FROM and RESEND_API_KEY. For WhatsApp configure the approved business number, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN and WHATSAPP_GRAPH_VERSION. Only use permitted conversation windows and consented contacts. This text adapter does not authorize template-only outreach. Verify free quotas before any test. Bind DELIVERY_ORG_ID to the authorized organization. Keep DELIVERY_ENABLED=false until sender verification, consent and sandbox review are complete. Local npm run worker -w apps/api requires that same explicit switch. Never run local workers against production during tests.
+
+Before enabling, review all pending jobs, pause other schedulers, set SCHEDULER_SECRET to the same random value as Vault dispatch_secret, pin dispatch_url to the project and confirm signed, expired and replay handling. Keep DISPATCH_BATCH=1 initially. Enable both Edge switches and activate Cron only after authorization. Pause Cron and disable both flags before incident response. Reconcile uncertain outcomes with provider records before allowing any new send.
+
+Include opt-out instructions in reviewed content. Monitor replies and record refusals immediately using Record opt-out on Lead Details (Owner/Admin). This blocks that lead and its current normalized email and phone across that organization, including re-imports. Suppression records persist after lead deletion and contain contact identifiers. Restrict access and review retention. Previously admitted submissions cannot be recalled. No automated inbound unsubscribe processing. Use supabase/ops/verify-suppression.sql only on an isolated empty test queue.
+
+
 ## Local setup
 
 Use Node.js 22 or newer and npm from the repository root. Install workspace dependencies with `npm ci` on a fresh checkout. Build the shared package before running either process.

@@ -1,0 +1,21 @@
+{
+  "name": "ai-leadflow-api",
+  "main": "cloudflare/production.mjs",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+    },
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "SUPABASE_JWT_ALG": "ES256",
+    "AI_ENABLED": "false",
+    "DELIVERY_ENABLED": "false"
+  }
+}

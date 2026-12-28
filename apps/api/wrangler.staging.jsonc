@@ -15,6 +15,7 @@
   "vars": {
     "NODE_ENV": "production",
     "SUPABASE_JWT_ALG": "ES256",
+    "AI_ENABLED": "true",
     "AI_PROVIDER": "openai-compat",
     "AI_BASE_URL": "https://fixture.invalid/v1",
     "AI_API_KEY": "simulation-only",

@@ -102,6 +102,7 @@ export async function journey({ post, request, query, org, auth, work, service, 
     RESEND_FROM: 'sender@example.org',
     DISPATCH_BATCH: '2',
     DISPATCH_ENABLED: 'true',
+    DELIVERY_ENABLED: 'true',
     SCHEDULER_SECRET: randomBytes(32).toString('hex'),
   };
   const fixture = join(work, 'dispatch-test.mjs');

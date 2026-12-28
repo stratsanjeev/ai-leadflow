@@ -64,36 +64,39 @@ function getIssuer(): string {
  * and attaches `req.user` (id + email). Rejects with 401 when missing/invalid.
  * Calls `next()` on success so the request continues to the next middleware.
  */
+export async function authenticate(header: string | undefined): Promise<AuthUser> {
+  if (!header) {
+    throw AppError.unauthorized('Missing Authorization header');
+  }
+
+  const [scheme, token, extra] = header.split(' ');
+  if (scheme !== 'Bearer' || !token || extra !== undefined) {
+    throw AppError.unauthorized('Expected Authorization: Bearer <token>');
+  }
+
+  // Resolve signing config BEFORE token verification so a missing/invalid
+  // configuration is a 500 (CONFIG_ERROR), not a misleading client 401.
+  const mode = jwtMode();
+  const issuer = getIssuer();
+
+  let payload: JWTPayload;
+  try {
+    payload = await verifyAccessToken(token, issuer, mode);
+  } catch {
+    throw AppError.unauthorized('Invalid or expired access token');
+  }
+
+  const userId = payload.sub;
+  if (typeof userId !== 'string' || !userId) {
+    throw AppError.unauthorized('Token missing subject claim');
+  }
+
+  return { id: userId, email: typeof payload.email === 'string' ? payload.email : undefined };
+}
+
 export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
-    const header = req.headers.authorization;
-    if (!header) {
-      throw AppError.unauthorized('Missing Authorization header');
-    }
-
-    const [scheme, token, extra] = header.split(' ');
-    if (scheme !== 'Bearer' || !token || extra !== undefined) {
-      throw AppError.unauthorized('Expected Authorization: Bearer <token>');
-    }
-
-    // Resolve signing config BEFORE token verification so a missing/invalid
-    // configuration is a 500 (CONFIG_ERROR), not a misleading client 401.
-    const mode = jwtMode();
-    const issuer = getIssuer();
-
-    let payload: JWTPayload;
-    try {
-      payload = await verifyAccessToken(token, issuer, mode);
-    } catch {
-      throw AppError.unauthorized('Invalid or expired access token');
-    }
-
-    const userId = payload.sub;
-    if (typeof userId !== 'string' || !userId) {
-      throw AppError.unauthorized('Token missing subject claim');
-    }
-
-    req.user = { id: userId, email: typeof payload.email === 'string' ? payload.email : undefined };
+    req.user = await authenticate(req.headers.authorization);
     next();
   } catch (err) {
     next(err);

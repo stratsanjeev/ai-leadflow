@@ -28,7 +28,7 @@ export default defineConfig({
         for (const name of Object.keys(config.env)) {
           if (
             name.startsWith('VITE_') &&
-            !['VITE_SUPABASE_ANON_KEY', 'VITE_API_BASE_URL', 'VITE_SUPABASE_URL'].includes(name)
+            !['VITE_SUPABASE_ANON_KEY', 'VITE_API_BASE_URL', 'VITE_SUPABASE_URL', 'VITE_SERVICES_PAUSED'].includes(name)
           )
             throw new Error(
               'Unexpected VITE variable. Only public API and Supabase configuration is allowed.',

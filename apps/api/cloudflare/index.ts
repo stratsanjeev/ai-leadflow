@@ -1,3 +1,4 @@
+import { nativeRead } from '../src/nativeRead.js';
 import { httpServerHandler } from 'cloudflare:node';
 import { createApp } from '../src/app.js';
 import { getSupabaseAdmin } from '../src/db/supabase.js';
@@ -29,4 +30,9 @@ getSupabaseAdmin();
 const app = createApp(config);
 app.locals.cloudflareIngress = true;
 app.listen(3000);
-export default httpServerHandler({ port: 3000 });
+const bridge = httpServerHandler({ port: 3000 });
+export default {
+  fetch(request: Request) {
+    return nativeRead(request, config.corsOrigin) ?? bridge.fetch(request);
+  },
+};
