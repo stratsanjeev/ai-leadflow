@@ -298,7 +298,10 @@ describe('Filtering, sorting, pagination', () => {
   });
 
   it('paginates with defaults/limits and reports totals', async () => {
+    const calls = vi.spyOn(h.fake, 'from');
     const p1 = await request(app).get(`/api/leads/${ORG_A}?page=1&pageSize=1`).set(await as(USER_A));
+    expect(calls.mock.calls.filter(([table]) => table === 'leads_with_qualification')).toHaveLength(1);
+    calls.mockRestore();
     expect(p1.status).toBe(200);
     expect(p1.body.data).toHaveLength(1);
     // default excludes archived L4 -> total 2 (L1, L2)

@@ -166,6 +166,16 @@ const rejectApproval = (org: string, id: string, user: string, body?: any) =>
 // Qualification
 // ---------------------------------------------------------------------------
 describe('POST /api/leads/:orgId/:leadId/qualify', () => {
+  it('reads the current draft context in one tenant-scoped request', async () => {
+    await qualify(ORG_A, L2, USER_A, {}).expect(200);
+    const calls = vi.spyOn(h.fake, 'from');
+    await generateMessage(ORG_A, L2, USER_A, { messageType: 'Follow-up', channel: 'email' }).expect(200);
+    expect(h.lastPrompt).toContain('Strong fit.');
+    expect(calls.mock.calls.filter(([table]) =>
+      ['leads','lead_qualifications','organizations'].includes(String(table)))).toEqual([['leads']]);
+    calls.mockRestore();
+  });
+
   it('excludes a mismatched tenant from prompts, cache hits and upsert targets', async () => {
     await qualify(ORG_A, L2, USER_A, {}).expect(200);
     const foreign = h.fake.get('lead_qualifications').find((row: any) => row.lead_id === L2)!;

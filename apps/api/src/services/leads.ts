@@ -264,19 +264,24 @@ export async function listLeads(orgId: string, query: ListLeadsQuery): Promise<{
     createdTo: query.createdTo,
   };
 
-  // Total count (same filters, no pagination).
-  const countQuery = applyLeadFilters(admin.from('leads_with_qualification').select('id', { count: 'exact', head: true }), filters).eq('organization_id', orgId);
-  const { count, error: countError } = await countQuery;
-  if (countError) throw AppError.internal('Failed to count leads');
-
   const offset = (page - 1) * pageSize;
-  let pageQuery = applyLeadFilters(admin.from('leads_with_qualification').select(LEAD_COLUMNS), filters).eq('organization_id', orgId);
+  let pageQuery = applyLeadFilters(admin.from('leads_with_qualification').select(LEAD_COLUMNS, { count: 'exact' }), filters).eq('organization_id', orgId);
   // Whitelisted sort column (validated in the query schema); stable tiebreaker on id.
   pageQuery = pageQuery.order(query.sortBy, { ascending: query.sortOrder === 'asc', nullsFirst: false }).order('id', { ascending: true });
-  const { data, error } = await pageQuery.range(offset, offset + pageSize - 1);
-  if (error) throw AppError.internal('Failed to list leads');
-
-  const total = count ?? 0;
+  const result = await pageQuery.range(offset, offset + pageSize - 1);
+  let count = result.count;
+  if (result.error) {
+    // PostgREST omits the total for an out-of-range page.
+    if (!offset || result.status !== 416 || result.error.code !== 'PGRST103')
+      throw AppError.internal('Failed to list leads');
+    const summary = await applyLeadFilters(admin.from('leads_with_qualification')
+      .select('id', { count: 'exact', head: true }), filters).eq('organization_id', orgId);
+    if (summary.error) throw AppError.internal('Failed to count leads');
+    count = summary.count;
+  }
+  if (count == null) throw AppError.internal('Missing lead count');
+  const data = result.data;
+  const total = count;
   const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
   return {
     data: (data ?? []).map((r: LeadRow) => mapLead(r)),

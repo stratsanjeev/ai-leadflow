@@ -27,3 +27,7 @@
 ## Rollback
 
 Disable the staging Worker workers.dev route and remove the Pages API binding to block requests. Restrict Pages access and rotate gate credentials. Restore only a known gated deployment, never the earlier failing proxy versions or a static-only upload. For later releases use Wrangler rollback with a verified staging version and the Pages deployment rollback control. If retiring this first staging instance, disable access and remove only its dedicated projects after approval. Restore previous Auth site URL http://localhost:3000 and empty extra redirect list only after checking the diff and confirming no dependent users. No database rollback is needed. No Edge fixture or Cron schedule should be running.
+
+## Phase 8 update
+
+See [the current performance report](PHASE_8_STAGING.md) for the active Worker version, route measurements and rollback. Production remains blocked.

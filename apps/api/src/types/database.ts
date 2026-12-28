@@ -258,6 +258,12 @@ isOneToOne: false
                   ,"provider"?: string | null,"model"?: string | null,"input_fingerprint"?: string | null}
                   Relationships: [
                     {
+      foreignKeyName: "qualification_tenant_lead_fk"
+      columns: ["organization_id","lead_id"]
+      isOneToOne: true
+      referencedRelation: "leads"
+      referencedColumns: ["organization_id","id"]
+    },{
       foreignKeyName: "lead_qualifications_lead_id_fkey"
       columns: ["lead_id"]
 isOneToOne: false

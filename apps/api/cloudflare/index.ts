@@ -1,5 +1,6 @@
 import { httpServerHandler } from 'cloudflare:node';
 import { createApp } from '../src/app.js';
+import { getSupabaseAdmin } from '../src/db/supabase.js';
 import { validateEnv } from '../src/config/env.js';
 
 // nodejs_compat exposes deployment bindings through process.env. Never write
@@ -23,6 +24,8 @@ if (process.env.AI_API_KEY && process.env.AI_BASE_URL) {
     throw new Error('Invalid AI endpoint');
   }
 }
+// Construct the server-only client once at isolate startup. No queries or user sessions.
+getSupabaseAdmin();
 const app = createApp(config);
 app.locals.cloudflareIngress = true;
 app.listen(3000);

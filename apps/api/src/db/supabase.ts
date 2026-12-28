@@ -20,7 +20,9 @@ export function getSupabaseAdmin(): SupabaseClient<Database> {
   if (!serviceRoleKey) throw AppError.internal('SUPABASE_SERVICE_ROLE_KEY is not configured');
 
   client = createClient<Database>(url, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
+    // REST/RPC only. Never initialize GoTrue or use a request's session on this singleton.
+    // A null user token retains the SDK's normal server-key handling.
+    accessToken: async () => null,
   });
   return client;
 }

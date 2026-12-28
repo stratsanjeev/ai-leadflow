@@ -11,7 +11,7 @@ interface LeadRow {
   qualification_revision: string;
   id: string; organization_id: string; full_name: string; email: string; phone: string | null;
   company: string; lead_source: string; interested_service: string | null; enquiry_message: string | null;
-  created_at: string; status: string; assigned_to: string | null;
+  created_at: string;
 }
 interface MessageRow {
   id: string; organization_id: string; lead_id: string; review_version: string; message_type: string; channel: string | null; recipient: string | null; subject: string | null;
@@ -62,21 +62,20 @@ function aiError(e: unknown): AppError {
 }
 
 async function loadLeadContext(sb: ReturnType<typeof getSupabaseAdmin>, orgId: string, leadId: string) {
-  const { data: lead } = await sb.from('leads').select('*').eq('id', leadId).eq('organization_id', orgId).maybeSingle();
+  // Use the composite relationship so tenant, lead and revision come from one snapshot.
+  const { data: lead, error } = await sb.from('leads')
+    .select('id,organization_id,full_name,email,phone,company,lead_source,interested_service,enquiry_message,created_at,qualification_revision,organizations(name),lead_qualifications!qualification_tenant_lead_fk(organization_id,lead_id,status,input_revision,ai_score,ai_score_tier,customer_intent,qualification_summary)')
+    .eq('id', leadId).eq('organization_id', orgId).maybeSingle();
+  if (error) throw AppError.internal('Failed to read draft context');
   if (!lead) throw new AppError(404, 'NOT_FOUND', 'Lead not found');
-  const leadRow = lead as unknown as LeadRow;
-  const { data: qual, error: qualificationError } = await sb
-    .from('lead_qualifications').select('*').eq('organization_id', orgId).eq('lead_id', leadId).eq('status', 'completed').eq('input_revision', leadRow.qualification_revision)
-    .order('analyzed_at', { ascending: false }).limit(1).maybeSingle();
-  if (qualificationError) throw AppError.internal('Failed to read qualification');
-  const qualification: QualificationContext | null = qual
-    ? {
-        score: qual.ai_score, tier: qual.ai_score_tier,
-        intent: qual.customer_intent, summary: qual.qualification_summary,
-      }
-    : null;
-  const { data: org } = await sb.from('organizations').select('name').eq('id', orgId).maybeSingle();
-  return { leadRow, qualification, organizationName: (org as { name?: string } | null)?.name ?? null };
+  const qual = lead.lead_qualifications;
+  const qualification: QualificationContext | null =
+    qual?.status === 'completed' && qual.organization_id === orgId && qual.lead_id === leadId &&
+    qual.input_revision && qual.input_revision === lead.qualification_revision
+      ? { score: qual.ai_score, tier: qual.ai_score_tier,
+          intent: qual.customer_intent, summary: qual.qualification_summary }
+      : null;
+  return { leadRow: lead, qualification, organizationName: lead.organizations?.name ?? null };
 }
 
 interface DraftInput { messageType: string; channel: 'email' | 'whatsapp'; tone?: string }

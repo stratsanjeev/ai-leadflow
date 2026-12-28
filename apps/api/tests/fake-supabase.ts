@@ -74,6 +74,19 @@ class QueryBuilder {
       }
       return (row: Row) => Object.fromEntries(columns.map(name => [name, row[name]]));
     };
+    const draft = fields.match(/^([a-z_,]+),organizations\(name\),lead_qualifications!qualification_tenant_lead_fk\(([a-z_,]+)\)$/);
+    if (this.table === 'leads' && draft) {
+      const leadFields = pick(draft[1]!);
+      const qualificationFields = pick(draft[2]!);
+      this.project = row => {
+        const org = this.sb.rows('organizations').find(o => o.id === row.organization_id);
+        const qual = this.sb.rows('lead_qualifications').find(q =>
+          q.organization_id === row.organization_id && q.lead_id === row.id);
+        return { ...leadFields(row), organizations: org ? { name: org.name } : null,
+          lead_qualifications: qual ? qualificationFields(qual) : null };
+      };
+      return this;
+    }
     const relation = fields.match(/^organizations\((.+)\)$/);
     if (relation?.[1] && this.table === 'organization_members') {
       const projectOrg = pick(relation[1].trim());
